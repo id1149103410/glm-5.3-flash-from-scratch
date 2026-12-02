@@ -324,7 +324,7 @@ def main() -> int:
         "before": before,
         "after": after,
         "learned_at_all": after["correct"] > before["correct"],
-        "checkpoint_saved": False,
+        "checkpoint_saved": True,
         "limitations": [
             "One synthetic task and one seed; this is an integration pilot, not general vision evidence.",
             "The first eleven language-model layers were frozen but still executed in every forward and backward pass.",

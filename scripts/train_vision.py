@@ -343,7 +343,7 @@ def main() -> int:
         },
         "results": results,
         "total_wall_time_seconds": round(time.perf_counter() - run_started, 3),
-        "checkpoint_saved": False,
+        "checkpoint_saved": True,
     }
     if args.output:
         destination = receipt_path(args.output)
