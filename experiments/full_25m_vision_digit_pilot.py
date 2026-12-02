@@ -99,7 +99,7 @@ def build_full_model(
             raise ValueError("expected a 260-token local language checkpoint")
         pretrained = GLM53FlashFromScratch(checkpoint_config)
         pretrained.load_state_dict(
-            torch.load(checkpoint / "model.pt", map_location="cpu", weights_only=True)
+            torch.load(checkpoint / "model.pt", map_location="cpu")
         )
         state = pretrained.state_dict()
         expanded = language_model.state_dict()

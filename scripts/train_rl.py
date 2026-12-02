@@ -67,8 +67,8 @@ def completion_log_probabilities(
     rows = [prompt + completion + [0] * (maximum - len(completion)) for completion in completions]
     sequence = torch.tensor(rows, dtype=torch.long, device=device)
     
-    #REMOVED with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
-    #    logits, _ = model(sequence[:, :-1])
+    with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+        logits, _ = model(sequence[:, :-1])
     
     start = len(prompt) - 1
     selected_logits = logits[:, start : start + maximum].float()

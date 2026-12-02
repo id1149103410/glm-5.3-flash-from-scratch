@@ -36,7 +36,7 @@ def save_checkpoint(model: GLM53FlashFromScratch, path: Path, metadata: Dict[str
 def load_checkpoint(path: Path, device: torch.device) -> GLM53FlashFromScratch:
     config = ModelConfig(**json.loads((path / "config.json").read_text()))
     model = GLM53FlashFromScratch(config).to(device)
-    model.load_state_dict(torch.load(path / "model.pt", map_location=device, weights_only=True))
+    model.load_state_dict(torch.load(path / "model.pt", map_location=device))
     return model
 
 
@@ -64,8 +64,8 @@ def generate_group(
     torch.cuda.manual_seed_all(seed)
     model.eval()
     for _ in range(max_new_tokens):
-        #REMOVED with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=rows.is_cuda):
-        #    logits, _ = model(rows)
+        with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=rows.is_cuda):
+           logits, _ = model(rows)
         next_logits = logits[:, -1, :].float() / temperature
         next_logits[:, [tokenizer.pad_id, tokenizer.bos_id, tokenizer.sep_id]] = -torch.inf
         next_tokens = (
