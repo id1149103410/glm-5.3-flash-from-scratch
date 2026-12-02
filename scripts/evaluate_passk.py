@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sampled executable evaluation for measuring an RL policy."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json

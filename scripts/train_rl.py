@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """RLOO post-training with executable unit-test rewards."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import hashlib
@@ -20,7 +20,7 @@ from glm53_flash.runtime import generate_group, load_checkpoint, save_checkpoint
 from glm53_flash.tasks import CodingTask, frozen_tasks
 
 
-def schedule(tasks: list[CodingTask], groups: int, seed: int) -> list[CodingTask]:
+def schedule(tasks: List[CodingTask], groups: int, seed: int) -> List[CodingTask]:
     result = []
     epoch = 0
     while len(result) < groups:
@@ -31,7 +31,7 @@ def schedule(tasks: list[CodingTask], groups: int, seed: int) -> list[CodingTask
     return result[:groups]
 
 
-def leave_one_out(rewards: list[float]) -> list[float]:
+def leave_one_out(rewards: List[float]) -> List[float]:
     total = sum(rewards)
     return [reward - (total - reward) / (len(rewards) - 1) for reward in rewards]
 
@@ -43,7 +43,7 @@ def reward_for(
     *,
     invalid_penalty: float,
     exact_bonus: float,
-) -> tuple[float, dict]:
+) -> Tuple[float, dict]:
     evaluation = evaluate_source(task, task.prompt + completion).to_dict()
     if mode == "binary":
         reward = 1.0 if evaluation["passed"] else (invalid_penalty if evaluation["status"] == "invalid" else 0.0)
@@ -56,8 +56,8 @@ def reward_for(
 
 def completion_log_probabilities(
     model,
-    prompt: list[int],
-    completions: list[list[int]],
+    prompt: List[int],
+    completions: List[List[int]],
     device: torch.device,
 ) -> torch.Tensor:
     """Score a rollout group in one model call instead of one call per sample."""

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Greedy executable evaluation of a frozen coding split."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json

@@ -1,5 +1,5 @@
 """A deterministic byte tokenizer trained from no external vocabulary."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 
 class ByteTokenizer:
@@ -10,7 +10,7 @@ class ByteTokenizer:
     byte_offset = 4
     vocab_size = 260
 
-    def encode(self, text: str, *, bos: bool = False, eos: bool = False) -> list[int]:
+    def encode(self, text: str, *, bos: bool = False, eos: bool = False) -> List[int]:
         ids = [self.byte_offset + value for value in text.encode("utf-8")]
         if bos:
             ids.insert(0, self.bos_id)
@@ -18,7 +18,7 @@ class ByteTokenizer:
             ids.append(self.eos_id)
         return ids
 
-    def decode(self, ids: list[int]) -> str:
+    def decode(self, ids: List[int]) -> str:
         values = bytearray()
         for token in ids:
             if token == self.eos_id:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze paired RL-variant screening results without external dependencies."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 
 
-def mcnemar_exact(left: list[bool], right: list[bool]) -> tuple[int, int, float]:
+def mcnemar_exact(left: List[bool], right: List[bool]) -> Tuple[int, int, float]:
     gains = sum((not a) and b for a, b in zip(left, right, strict=True))
     losses = sum(a and (not b) for a, b in zip(left, right, strict=True))
     discordant = gains + losses
@@ -19,7 +19,7 @@ def mcnemar_exact(left: list[bool], right: list[bool]) -> tuple[int, int, float]
     return gains, losses, min(1.0, 2 * tail)
 
 
-def paired_bootstrap(left: list[bool], right: list[bool], seed: int = 20260827) -> tuple[float, float]:
+def paired_bootstrap(left: List[bool], right: List[bool], seed: int = 20260827) -> Tuple[float, float]:
     rng = random.Random(seed)
     n = len(left)
     values = []
@@ -30,7 +30,7 @@ def paired_bootstrap(left: list[bool], right: list[bool], seed: int = 20260827) 
     return values[int(0.025 * len(values))], values[int(0.975 * len(values))]
 
 
-def holm(rows: list[dict]) -> None:
+def holm(rows: List[dict]) -> None:
     ordered = sorted(rows, key=lambda row: row["p_raw"])
     running = 0.0
     count = len(rows)

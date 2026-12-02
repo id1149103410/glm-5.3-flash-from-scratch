@@ -5,7 +5,7 @@ non-causal vision transformer blocks, 2 x 2 spatial downsampling, a gated
 multimodal projector, and placeholder replacement inside a token sequence.
 """
 
-from typing import Tuple
+from typing import Tuple, List, Dict
 
 from dataclasses import dataclass
 
@@ -89,7 +89,7 @@ class RGBPatchEmbedding(nn.Module):
 
     def forward(self, images: torch.Tensor) -> Tuple[torch.Tensor, Tuple[int, int]]:
         expected = (self.config.in_channels, self.config.image_size, self.config.image_size)
-        if images.ndim != 4 or Tuple(images.shape[1:]) != expected:
+        if images.ndim != 4 or tuple(images.shape[1:]) != expected:
             raise ValueError(
                     f"images must have shape [batch, {expected[0]}, {expected[1]}, {expected[2]}]"
             )
@@ -333,7 +333,7 @@ class DirectPatchImageEncoder(nn.Module):
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         expected = (3, self.image_size, self.image_size)
-        if images.ndim != 4 or Tuple(images.shape[1:]) != expected:
+        if images.ndim != 4 or tuple(images.shape[1:]) != expected:
             raise ValueError(
                 f"images must have shape [batch, {expected[0]}, {expected[1]}, {expected[2]}]"
             )

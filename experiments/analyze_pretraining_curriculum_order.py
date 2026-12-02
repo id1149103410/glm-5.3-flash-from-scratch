@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze the 10-seed pretraining curriculum and ordering ablations."""
-from __future__ import annotations
+from typing import Tuple, List, Dict, Set
 
 import itertools
 import json
@@ -15,13 +15,13 @@ NEW_PATH = ROOT / "artifacts/experiments/pretraining-curriculum-order-200steps-1
 OUTPUT = ROOT / "artifacts/experiments/pretraining-curriculum-order-summary"
 
 
-def bootstrap_ci(values: list[float], *, seed: int, draws: int = 50_000) -> tuple[float, float]:
+def bootstrap_ci(values: List[float], *, seed: int, draws: int = 50_000) -> Tuple[float, float]:
     rng = random.Random(seed)
     means = sorted(statistics.mean(rng.choice(values) for _ in values) for _ in range(draws))
     return means[int(draws * 0.025) - 1], means[int(draws * 0.975) - 1]
 
 
-def permutation_p(differences: list[float]) -> float:
+def permutation_p(differences: List[float]) -> float:
     observed = abs(statistics.mean(differences))
     null = [
         abs(sum(sign * value for sign, value in zip(signs, differences)) / len(differences))
@@ -30,7 +30,7 @@ def permutation_p(differences: list[float]) -> float:
     return sum(value >= observed - 1e-15 for value in null) / len(null)
 
 
-def comparison(left: dict[int, float], right: dict[int, float], *, seed: int) -> dict:
+def comparison(left: Dict[int, float], right: Dict[int, float], *, seed: int) -> dict:
     seeds = sorted(set(left) & set(right))
     differences = [right[value] - left[value] for value in seeds]
     return {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Train and compare tiny RGB vision paths on generated held-out digits."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -49,7 +49,7 @@ class TrainableVisionModel(Protocol):
 
     def __call__(
         self, images: torch.Tensor, input_ids: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor]: ...
+    ) -> Tuple[torch.Tensor, torch.Tensor]: ...
 
     def parameters(self): ...
 
@@ -92,7 +92,7 @@ def generated_rgb_digit_images(
 
 def text_batch(
     tokenizer: ByteTokenizer, labels: torch.Tensor, device: torch.device
-) -> tuple[torch.Tensor, int]:
+) -> Tuple[torch.Tensor, int]:
     prompt = tokenizer.encode("Digit: ", bos=True)
     rows = [prompt + tokenizer.encode(str(int(label))) for label in labels]
     return torch.tensor(rows, dtype=torch.long, device=device), len(prompt)
@@ -106,7 +106,7 @@ def held_out_metrics(
     examples: int,
     seed: int,
     device: torch.device,
-) -> dict[str, object]:
+) -> Dict[str, object]:
     model.eval()
     labels = torch.arange(examples) % 10
     images = generated_rgb_digit_images(labels, seed=seed).to(device)
@@ -173,7 +173,7 @@ def train_one(
     vision_config: MiniVisionConfig,
     tokenizer: ByteTokenizer,
     device: torch.device,
-) -> dict[str, object]:
+) -> Dict[str, object]:
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     model = build_model(

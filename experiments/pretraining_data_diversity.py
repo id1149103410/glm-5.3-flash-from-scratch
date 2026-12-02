@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Matched miniature pretraining study: repeated versus diverse program structures."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import itertools
@@ -30,7 +30,7 @@ PHRASES = {
 }
 
 
-def all_structures() -> list[tuple[str, ...]]:
+def all_structures() -> List[Tuple[str, ...]]:
     """Balanced compositional structures, each containing multiple primitives."""
     values = []
     for length in (3,):
@@ -41,7 +41,7 @@ def all_structures() -> list[tuple[str, ...]]:
     return values
 
 
-def render_example(structure: tuple[str, ...], *, index: int, seed: int) -> tuple[str, int]:
+def render_example(structure: Tuple[str, ...], *, index: int, seed: int) -> Tuple[str, int]:
     structure_key = sum((position + 1) * (OPS.index(operation) + 1) * 101 for position, operation in enumerate(structure))
     rng = random.Random(seed * 1_000_003 + index * 9176 + structure_key)
     constants = [rng.choice((2, 3, 4, 5)) for _ in structure]
@@ -73,14 +73,14 @@ def render_example(structure: tuple[str, ...], *, index: int, seed: int) -> tupl
 
 def make_batch(
     tokenizer: ByteTokenizer,
-    structures: list[tuple[str, ...]],
+    structures: List[Tuple[str, ...]],
     *,
     step: int,
     batch_size: int,
     sequence_length: int,
     seed: int,
     device: torch.device,
-) -> tuple[torch.Tensor, torch.Tensor, int]:
+) -> Tuple[torch.Tensor, torch.Tensor, int]:
     rows = []
     for offset in range(batch_size):
         index = step * batch_size + offset
@@ -101,11 +101,11 @@ def make_batch(
 def evaluate(
     model: GLM53FlashFromScratch,
     tokenizer: ByteTokenizer,
-    structures: list[tuple[str, ...]],
+    structures: List[Tuple[str, ...]],
     *,
     seed: int,
     device: torch.device,
-) -> dict[str, float]:
+) -> Dict[str, float]:
     model.eval()
     losses = []
     correct = 0
@@ -157,8 +157,8 @@ def train_arm(
     learning_rate: float,
     sequence_length: int,
     device: torch.device,
-    train_pool: list[tuple[str, ...]],
-    eval_pool: list[tuple[str, ...]],
+    train_pool: List[Tuple[str, ...]],
+    eval_pool: List[Tuple[str, ...]],
 ) -> dict:
     random.seed(seed)
     torch.manual_seed(seed)
@@ -221,7 +221,7 @@ def train_arm(
     }
 
 
-def write_svg(path: Path, rows: list[dict], diversities: list[int]) -> None:
+def write_svg(path: Path, rows: List[dict], diversities: List[int]) -> None:
     width, height = 960, 560
     plot_left, plot_top, plot_width, plot_height = 90, 75, 790, 370
     colors = {diversity: color for diversity, color in zip(diversities, ("#d97757", "#e0b45c", "#9eb67b", "#7aa2c9"))}

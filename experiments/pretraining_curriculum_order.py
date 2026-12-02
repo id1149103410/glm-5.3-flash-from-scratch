@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fast pretraining ablations for curriculum and example ordering."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -34,7 +34,7 @@ def model_config(sequence_length: int) -> ModelConfig:
     )
 
 
-def static_items(pool: list[tuple[str, ...]], *, examples: int, mode: str) -> list[tuple[tuple[str, ...], int]]:
+def static_items(pool: List[Tuple[str, ...]], *, examples: int, mode: str) -> List[Tuple[Tuple[str, ...], int]]:
     items = [(pool[index % len(pool)], index) for index in range(examples)]
     if mode == "blocked":
         rank = {structure: index for index, structure in enumerate(pool)}
@@ -45,11 +45,11 @@ def static_items(pool: list[tuple[str, ...]], *, examples: int, mode: str) -> li
 
 
 def curriculum_items(
-    train_pool: list[tuple[str, ...]],
+    train_pool: List[Tuple[str, ...]],
     *,
     examples: int,
     switch_example: int,
-) -> list[tuple[tuple[str, ...], int]]:
+) -> List[Tuple[Tuple[str, ...], int]]:
     repeated_pool = train_pool[:8]
     items = []
     for index in range(examples):
@@ -60,12 +60,12 @@ def curriculum_items(
 
 def batch_from_items(
     tokenizer: ByteTokenizer,
-    items: list[tuple[tuple[str, ...], int]],
+    items: List[Tuple[Tuple[str, ...], int]],
     *,
     seed: int,
     sequence_length: int,
     device: torch.device,
-) -> tuple[torch.Tensor, torch.Tensor, int]:
+) -> Tuple[torch.Tensor, torch.Tensor, int]:
     rows = []
     for structure, example_id in items:
         text, _ = render_example(structure, index=example_id, seed=seed)
@@ -89,8 +89,8 @@ def train_condition(
     learning_rate: float,
     sequence_length: int,
     device: torch.device,
-    train_pool: list[tuple[str, ...]],
-    eval_pool: list[tuple[str, ...]],
+    train_pool: List[Tuple[str, ...]],
+    eval_pool: List[Tuple[str, ...]],
 ) -> dict:
     random.seed(seed)
     torch.manual_seed(seed)

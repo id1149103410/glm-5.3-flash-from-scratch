@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Aggregate the matched pretraining diversity runs into a report and chart."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import itertools
 import json
@@ -18,13 +18,13 @@ INPUTS = {
 OUTPUT = ROOT / "artifacts/experiments/pretraining-data-diversity-summary"
 
 
-def bootstrap_ci(values: list[float], *, seed: int = 42, draws: int = 50_000) -> tuple[float, float]:
+def bootstrap_ci(values: List[float], *, seed: int = 42, draws: int = 50_000) -> Tuple[float, float]:
     rng = random.Random(seed)
     means = sorted(statistics.mean(rng.choice(values) for _ in values) for _ in range(draws))
     return means[int(draws * 0.025) - 1], means[int(draws * 0.975) - 1]
 
 
-def paired_permutation_p(differences: list[float]) -> float:
+def paired_permutation_p(differences: List[float]) -> float:
     observed = abs(statistics.mean(differences))
     null = [
         abs(sum(sign * value for sign, value in zip(signs, differences)) / len(differences))

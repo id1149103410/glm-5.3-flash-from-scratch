@@ -1,7 +1,7 @@
 cd /media/nx/SSD250GB/glm53-jetson
 
 echo "===== FUTURE IMPORTS ====="
-grep -Rn "from __future__ import annotations" \
+grep -Rn "from typing import Tuple, List, Dict" \
     glm53_flash scripts tests experiments
 
 echo "===== MODERN TYPE HINTS ====="

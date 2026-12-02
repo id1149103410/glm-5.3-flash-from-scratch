@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Short synthetic coding pretraining from random initialization."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -19,7 +19,7 @@ from glm53_flash.runtime import save_checkpoint
 from glm53_flash.tasks import pretraining_text
 
 
-def batch_for(tokenizer: ByteTokenizer, *, step: int, batch_size: int, sequence_length: int, seed: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor, int]:
+def batch_for(tokenizer: ByteTokenizer, *, step: int, batch_size: int, sequence_length: int, seed: int, device: torch.device) -> Tuple[torch.Tensor, torch.Tensor, int]:
     rows = []
     for offset in range(batch_size):
         text = pretraining_text(step * batch_size + offset, seed=seed)

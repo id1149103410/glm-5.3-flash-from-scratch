@@ -1,5 +1,5 @@
 """Checkpoint and autoregressive generation utilities."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import hashlib
 import json
@@ -22,7 +22,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def save_checkpoint(model: GLM53FlashFromScratch, path: Path, metadata: dict[str, Any]) -> dict[str, Any]:
+def save_checkpoint(model: GLM53FlashFromScratch, path: Path, metadata: Dict[str, Any]) -> Dict[str, Any]:
     if path.exists():
         raise FileExistsError(path)
     path.mkdir(parents=True)
@@ -51,14 +51,14 @@ def generate_group(
     temperature: float,
     sample: bool,
     seed: int,
-) -> list[dict[str, Any]]:
+) -> List[Dict[str, Any]]:
     if temperature <= 0:
         raise ValueError("temperature must be positive")
     prompt = tokenizer.encode(task.prompt, bos=True)
     if len(prompt) + max_new_tokens > model.config.max_sequence_length:
         raise ValueError("prompt plus generation allowance exceeds context")
     rows = torch.tensor([prompt] * group_size, dtype=torch.long, device=next(model.parameters()).device)
-    completions: list[list[int]] = [[] for _ in range(group_size)]
+    completions: List[List[int]] = [[] for _ in range(group_size)]
     finished = [False] * group_size
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)

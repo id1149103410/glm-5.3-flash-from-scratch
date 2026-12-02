@@ -3,7 +3,7 @@
 This is an educational scale model inspired by GLM-5.3-Flash. It is not a
 drop-in reproduction of the released frontier model.
 """
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 from dataclasses import asdict, dataclass
 
@@ -26,7 +26,7 @@ class ModelConfig:
     sparse_stride: int = 32
     max_sequence_length: int = 192
 
-    def to_dict(self) -> dict[str, int]:
+    def to_dict(self) -> Dict[str, int]:
         return asdict(self)
 
 
@@ -41,7 +41,7 @@ class RMSNorm(nn.Module):
         return (x.float() * scale).to(x.dtype) * self.weight
 
 
-def apply_rope(q: torch.Tensor, k: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+def apply_rope(q: torch.Tensor, k: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
     """Apply rotary position embeddings to [batch, time, heads, head_dim]."""
     length, width = q.shape[1], q.shape[-1]
     if width % 2:
@@ -98,8 +98,8 @@ class SparseAttention(nn.Module):
         self.qkv = nn.Linear(config.dim, config.dim * 3, bias=False)
         self.out = nn.Linear(config.dim, config.dim, bias=False)
 
-    def _indices(self, length: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
-        rows: list[list[int]] = []
+    def _indices(self, length: int, device: torch.device) -> Tuple[torch.Tensor, torch.Tensor]:
+        rows: List[List[int]] = []
         for position in range(length):
             anchors = list(range(0, position + 1, self.stride))
             local = list(range(max(0, position - self.window + 1), position + 1))
@@ -154,7 +154,7 @@ class SparseMoE(nn.Module):
         self.shared = Expert(config.dim, config.expert_hidden)
         self.top_k = config.top_k
 
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         original_shape = x.shape
         flat = x.reshape(-1, original_shape[-1])
         logits = self.router(flat)
@@ -182,7 +182,7 @@ class HybridBlock(nn.Module):
         self.attention = SparseAttention(config) if sparse else LinearAttention(config)
         self.moe = SparseMoE(config)
 
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         x = x + self.attention(self.attention_norm(x))
         ffn, usage = self.moe(self.ffn_norm(x))
         return x + ffn, usage
@@ -197,7 +197,7 @@ class HyperConnection(nn.Module):
         self.input_logits = nn.Parameter(torch.linspace(0.1, -0.1, config.streams))
         self.output_logits = nn.Parameter(torch.linspace(-0.1, 0.1, config.streams))
 
-    def forward(self, streams: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, streams: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         mixed = torch.einsum(
             "s,btsd->btd", torch.softmax(self.input_logits, dim=0), streams
         )
@@ -228,7 +228,7 @@ class GLM53FlashFromScratch(nn.Module):
         if isinstance(module, (nn.Linear, nn.Embedding)):
             nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
-    def forward_embeddings(self, embedded: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward_embeddings(self, embedded: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         """Run the language model from precomputed token-like embeddings."""
         if embedded.ndim != 3 or embedded.shape[-1] != self.config.dim:
             raise ValueError("embedded inputs must have shape [batch, time, dim]")
@@ -242,10 +242,10 @@ class GLM53FlashFromScratch(nn.Module):
         hidden = self.final_norm(streams.mean(dim=2))
         return self.output(hidden), torch.stack(usages)
 
-    def forward(self, input_ids: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def forward(self, input_ids: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         return self.forward_embeddings(self.embedding(input_ids))
 
-    def parameter_counts(self) -> dict[str, int]:
+    def parameter_counts(self) -> Dict[str, int]:
         total = sum(parameter.numel() for parameter in self.parameters())
         # Active count is an architectural estimate: all non-routed parameters,
         # the shared expert, and top-k of routed expert parameters per layer.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Turn immutable experiment receipts into summary statistics and charts."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -61,7 +61,7 @@ def targeted_greedy_summary(payload: dict) -> dict:
     }
 
 
-def paired_task_differences(before: dict, after: dict) -> list[float]:
+def paired_task_differences(before: dict, after: dict) -> List[float]:
     before_by_id = {row["task_id"]: row for row in before["episodes"]}
     differences = []
     for after_episode in after["episodes"]:
@@ -74,7 +74,7 @@ def paired_task_differences(before: dict, after: dict) -> list[float]:
     return differences
 
 
-def bootstrap_interval(values: list[float], *, samples: int = 50_000, seed: int = 20260826) -> tuple[float, float]:
+def bootstrap_interval(values: List[float], *, samples: int = 50_000, seed: int = 20260826) -> Tuple[float, float]:
     rng = random.Random(seed)
     count = len(values)
     means = sorted(sum(values[rng.randrange(count)] for _ in range(count)) / count for _ in range(samples))

@@ -6,7 +6,7 @@ language model from a local pretraining checkpoint, expands the tied embedding
 to three image-control tokens, and trains only the vision tower plus the last
 language-model block, final norm, and tied embedding/output matrix.
 """
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -87,10 +87,10 @@ def generated_rgb_digits(labels: torch.Tensor, *, seed: int) -> torch.Tensor:
 
 def build_full_model(
     *, checkpoint: Path | None, device: torch.device
-) -> tuple[VisionLanguageModel, dict[str, object]]:
+) -> Tuple[VisionLanguageModel, Dict[str, object]]:
     config = ModelConfig(vocab_size=263, max_sequence_length=64)
     language_model = GLM53FlashFromScratch(config)
-    initialization: dict[str, object] = {"source": "random", "checkpoint": None}
+    initialization: Dict[str, object] = {"source": "random", "checkpoint": None}
     if checkpoint is not None:
         checkpoint_config = ModelConfig(
             **json.loads((checkpoint / "config.json").read_text())
@@ -137,7 +137,7 @@ def build_full_model(
 
 def text_rows(
     tokenizer: ByteTokenizer, labels: torch.Tensor, device: torch.device
-) -> tuple[torch.Tensor, int]:
+) -> Tuple[torch.Tensor, int]:
     prompt = tokenizer.encode("Digit: ", bos=True)
     rows = [prompt + tokenizer.encode(str(int(label))) for label in labels]
     return torch.tensor(rows, dtype=torch.long, device=device), len(prompt)
@@ -151,7 +151,7 @@ def evaluate(
     examples: int,
     seed: int,
     device: torch.device,
-) -> dict[str, object]:
+) -> Dict[str, object]:
     model.eval()
     labels = torch.arange(examples) % 10
     images = generated_rgb_digits(labels, seed=seed).to(device)
@@ -224,7 +224,7 @@ def main() -> int:
         model, tokenizer, examples=args.eval_examples, seed=held_out_seed, device=device
     )
     started = time.perf_counter()
-    losses: list[dict[str, float | int]] = []
+    losses: List[Dict[str, float | int]] = []
     stop_reason = "step_cap"
     completed_steps = 0
     for step in range(args.steps):

@@ -1,5 +1,5 @@
 """Fail-closed executable verifier for the synthetic coding tasks."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import ast
 from dataclasses import asdict, dataclass
@@ -25,7 +25,7 @@ class Evaluation:
     pass_fraction: float
     message: str = ""
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
 
@@ -61,7 +61,7 @@ def validate_source(source: str, entry_point: str) -> ast.Module:
 def evaluate_source(task: CodingTask, source: str) -> Evaluation:
     try:
         tree = validate_source(source, task.entry_point)
-        namespace: dict[str, Any] = {"__builtins__": SAFE_BUILTINS}
+        namespace: Dict[str, Any] = {"__builtins__": SAFE_BUILTINS}
         exec(compile(tree, "candidate.py", "exec"), namespace)
         function = namespace[task.entry_point]
     except (SyntaxError, ValueError, TypeError, KeyError) as error:

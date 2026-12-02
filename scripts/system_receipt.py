@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Capture the exact runtime and model configuration used for the experiment."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze group-size confirmation across held-out tasks and training seeds."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import argparse
 import json
@@ -21,7 +21,7 @@ def load(path: Path) -> dict:
     return payload
 
 
-def mcnemar(left: dict[str, bool], right: dict[str, bool]) -> tuple[int, int, float]:
+def mcnemar(left: Dict[str, bool], right: Dict[str, bool]) -> Tuple[int, int, float]:
     assert left.keys() == right.keys()
     gains = sum(not left[key] and right[key] for key in left)
     losses = sum(left[key] and not right[key] for key in left)
@@ -32,7 +32,7 @@ def mcnemar(left: dict[str, bool], right: dict[str, bool]) -> tuple[int, int, fl
     return gains, losses, min(1.0, 2 * tail)
 
 
-def task_bootstrap(differences: list[float], seed: int = 20260827) -> tuple[float, float]:
+def task_bootstrap(differences: List[float], seed: int = 20260827) -> Tuple[float, float]:
     rng = random.Random(seed)
     n = len(differences)
     values = []
@@ -50,7 +50,7 @@ def main() -> int:
     eval_dir = args.run_dir / "evaluations"
     pretrained = load(eval_dir / "pretrained-confirm.json")
     rows = []
-    task_differences: dict[str, list[int]] = {}
+    task_differences: Dict[str, List[int]] = {}
     for seed in SEEDS:
         baseline = load(eval_dir / f"baseline-seed-{seed}-confirm.json")
         group4 = load(eval_dir / f"group-4-seed-{seed}-confirm.json")

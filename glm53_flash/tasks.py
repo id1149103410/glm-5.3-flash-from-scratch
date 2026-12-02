@@ -1,5 +1,5 @@
 """Deterministic synthetic coding corpus and frozen executable evaluations."""
-from __future__ import annotations
+from typing import Tuple, List, Dict
 
 import random
 import string
@@ -11,9 +11,9 @@ from typing import Any, Callable
 class Family:
     name: str
     arguments: str
-    descriptions: tuple[str, ...]
+    descriptions: Tuple[str, ...]
     body: str
-    cases: tuple[tuple[tuple[Any, ...], Any], ...]
+    cases: Tuple[Tuple[Tuple[Any, ...], Any], ...]
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,7 @@ class CodingTask:
     entry_point: str
     prompt: str
     reference_completion: str
-    cases: tuple[tuple[tuple[Any, ...], Any], ...]
+    cases: Tuple[Tuple[Tuple[Any, ...], Any], ...]
 
     @property
     def reference_source(self) -> str:
@@ -63,7 +63,7 @@ def make_task(family: Family, *, split: str, index: int, seed: int) -> CodingTas
     )
 
 
-def frozen_tasks(split: str, *, per_family: int = 4) -> list[CodingTask]:
+def frozen_tasks(split: str, *, per_family: int = 4) -> List[CodingTask]:
     seeds = {"dev": 1701, "final": 2909, "rl": 3907, "confirm": 8123}
     if split not in seeds:
         raise ValueError(f"unknown split: {split}")
