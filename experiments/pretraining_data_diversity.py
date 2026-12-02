@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Matched miniature pretraining study: repeated versus diverse program structures."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import itertools

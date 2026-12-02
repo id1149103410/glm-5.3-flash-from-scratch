@@ -1,5 +1,5 @@
 """Fail-closed executable verifier for the synthetic coding tasks."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import ast
 from dataclasses import asdict, dataclass

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Serve the slide editor and persist feedback to a normal JSON file."""
 
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json

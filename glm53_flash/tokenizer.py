@@ -1,5 +1,5 @@
 """A deterministic byte tokenizer trained from no external vocabulary."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 
 class ByteTokenizer:

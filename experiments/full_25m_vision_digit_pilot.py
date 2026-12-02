@@ -6,7 +6,7 @@ language model from a local pretraining checkpoint, expands the tied embedding
 to three image-control tokens, and trains only the vision tower plus the last
 language-model block, final norm, and tied embedding/output matrix.
 """
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional, Union
 
 import argparse
 import json
@@ -86,7 +86,7 @@ def generated_rgb_digits(labels: torch.Tensor, *, seed: int) -> torch.Tensor:
 
 
 def build_full_model(
-    *, checkpoint: Path | None, device: torch.device
+    *, checkpoint: Optional[Path], device: torch.device
 ) -> Tuple[VisionLanguageModel, Dict[str, object]]:
     config = ModelConfig(vocab_size=263, max_sequence_length=64)
     language_model = GLM53FlashFromScratch(config)
@@ -224,7 +224,7 @@ def main() -> int:
         model, tokenizer, examples=args.eval_examples, seed=held_out_seed, device=device
     )
     started = time.perf_counter()
-    losses: List[Dict[str, float | int]] = []
+    losses: List[Dict[str, Union[float,int]]] = []
     stop_reason = "step_cap"
     completed_steps = 0
     for step in range(args.steps):

@@ -5,7 +5,7 @@ non-causal vision transformer blocks, 2 x 2 spatial downsampling, a gated
 multimodal projector, and placeholder replacement inside a token sequence.
 """
 
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 from dataclasses import dataclass
 
@@ -262,7 +262,7 @@ class VisionLanguageModel(nn.Module):
     def __init__(
         self,
         language_model: GLM53FlashFromScratch,
-        vision_config: MiniVisionConfig | None = None,
+        vision_config: Optional[MiniVisionConfig] = None,
         token_ids: ImageTokenIds = ImageTokenIds(),
     ):
         super().__init__()

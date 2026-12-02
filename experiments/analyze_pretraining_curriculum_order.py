@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze the 10-seed pretraining curriculum and ordering ablations."""
-from typing import Tuple, List, Dict, Set
+from typing import Tuple, List, Dict, Optional, Set
 
 import itertools
 import json

@@ -1,5 +1,5 @@
 """Checkpoint and autoregressive generation utilities."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import hashlib
 import json

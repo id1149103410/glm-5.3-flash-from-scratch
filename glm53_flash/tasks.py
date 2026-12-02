@@ -1,5 +1,5 @@
 """Deterministic synthetic coding corpus and frozen executable evaluations."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import random
 import string

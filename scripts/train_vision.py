@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Train and compare tiny RGB vision paths on generated held-out digits."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json
@@ -75,7 +75,7 @@ def generated_rgb_digit_images(
         "e": (16, 26, 5, 8),
         "c": (16, 26, 24, 27),
     }
-    coordinates = horizontal | vertical
+    coordinates = Union[horizontal,vertical]
     for row, label in enumerate(labels.tolist()):
         shift_y = int(torch.randint(-2, 3, (1,), generator=generator).item())
         shift_x = int(torch.randint(-2, 3, (1,), generator=generator).item())

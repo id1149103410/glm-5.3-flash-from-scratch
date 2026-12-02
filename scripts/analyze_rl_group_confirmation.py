@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze group-size confirmation across held-out tasks and training seeds."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json

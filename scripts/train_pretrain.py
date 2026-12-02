@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Short synthetic coding pretraining from random initialization."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json

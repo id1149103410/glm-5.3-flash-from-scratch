@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Aggregate the matched pretraining diversity runs into a report and chart."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import itertools
 import json

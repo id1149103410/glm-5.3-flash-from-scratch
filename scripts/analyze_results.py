@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Turn immutable experiment receipts into summary statistics and charts."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json

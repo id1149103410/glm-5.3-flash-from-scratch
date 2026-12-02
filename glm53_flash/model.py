@@ -3,7 +3,7 @@
 This is an educational scale model inspired by GLM-5.3-Flash. It is not a
 drop-in reproduction of the released frontier model.
 """
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 from dataclasses import asdict, dataclass
 

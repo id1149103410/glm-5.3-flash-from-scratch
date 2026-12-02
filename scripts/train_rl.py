@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """RLOO post-training with executable unit-test rewards."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import hashlib

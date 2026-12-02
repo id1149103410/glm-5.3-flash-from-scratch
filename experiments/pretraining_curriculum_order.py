@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fast pretraining ablations for curriculum and example ordering."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json

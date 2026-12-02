@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze paired RL-variant screening results without external dependencies."""
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Optional
 
 import argparse
 import json
