@@ -66,8 +66,10 @@ def completion_log_probabilities(
     maximum = max(map(len, completions))
     rows = [prompt + completion + [0] * (maximum - len(completion)) for completion in completions]
     sequence = torch.tensor(rows, dtype=torch.long, device=device)
-    with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
-        logits, _ = model(sequence[:, :-1])
+    
+    #REMOVED with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+    #    logits, _ = model(sequence[:, :-1])
+    
     start = len(prompt) - 1
     selected_logits = logits[:, start : start + maximum].float()
     targets = sequence[:, len(prompt) :]
@@ -110,7 +112,7 @@ def main() -> int:
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(args.seed)
-    torch.set_float32_matmul_precision("high")
+   #REMOVED  torch.set_float32_matmul_precision("high")
     if args.device == "auto":
         device_name = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     else:

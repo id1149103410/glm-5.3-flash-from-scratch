@@ -57,7 +57,7 @@ def main() -> int:
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(args.seed)
-    torch.set_float32_matmul_precision("high")
+    #REMOVED torch.set_float32_matmul_precision("high")
     if args.device == "auto":
         device_name = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     else:
@@ -84,15 +84,15 @@ def main() -> int:
             sequence_length=args.sequence_length, seed=args.seed, device=device,
         )
         optimizer.zero_grad(set_to_none=True)
-        with torch.autocast(
-            device_type="cuda",
-            dtype=torch.bfloat16,
-            enabled=device.type == "cuda",
-        ):
-            logits, usage = model(inputs)
-            language_loss = F.cross_entropy(logits.reshape(-1, config.vocab_size), labels.reshape(-1), ignore_index=-100)
-            balance = ((usage.mean(dim=0) - 1.0 / config.experts) ** 2).mean() * config.experts
-            loss = language_loss + 0.01 * balance
+        #REMOVED with torch.autocast(
+        #    device_type="cuda",
+        #    dtype=torch.bfloat16,
+        #    enabled=device.type == "cuda",
+        #):
+        #    logits, usage = model(inputs)
+        #    language_loss = F.cross_entropy(logits.reshape(-1, config.vocab_size), labels.reshape(-1), ignore_index=-100)
+        #    balance = ((usage.mean(dim=0) - 1.0 / config.experts) ** 2).mean() * config.experts
+        #    loss = language_loss + 0.01 * balance
         if not bool(torch.isfinite(loss).item()):
             raise FloatingPointError("non-finite loss")
         loss.backward()

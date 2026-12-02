@@ -64,8 +64,8 @@ def generate_group(
     torch.cuda.manual_seed_all(seed)
     model.eval()
     for _ in range(max_new_tokens):
-        with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=rows.is_cuda):
-            logits, _ = model(rows)
+        #REMOVED with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=rows.is_cuda):
+        #    logits, _ = model(rows)
         next_logits = logits[:, -1, :].float() / temperature
         next_logits[:, [tokenizer.pad_id, tokenizer.bos_id, tokenizer.sep_id]] = -torch.inf
         next_tokens = (

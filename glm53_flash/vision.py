@@ -4,7 +4,8 @@ The production topology is preserved at teaching scale: RGB patch embedding,
 non-causal vision transformer blocks, 2 x 2 spatial downsampling, a gated
 multimodal projector, and placeholder replacement inside a token sequence.
 """
-from __future__ import annotations
+
+from typing import Tuple
 
 from dataclasses import dataclass
 
@@ -86,11 +87,11 @@ class RGBPatchEmbedding(nn.Module):
         )
         nn.init.normal_(self.position, std=0.02)
 
-    def forward(self, images: torch.Tensor) -> tuple[torch.Tensor, tuple[int, int]]:
+    def forward(self, images: torch.Tensor) -> Tuple[torch.Tensor, Tuple[int, int]]:
         expected = (self.config.in_channels, self.config.image_size, self.config.image_size)
-        if images.ndim != 4 or tuple(images.shape[1:]) != expected:
+        if images.ndim != 4 or Tuple(images.shape[1:]) != expected:
             raise ValueError(
-                f"images must have shape [batch, {expected[0]}, {expected[1]}, {expected[2]}]"
+                    f"images must have shape [batch, {expected[0]}, {expected[1]}, {expected[2]}]"
             )
         feature_map = self.proj(images)
         height, width = feature_map.shape[-2:]
@@ -116,7 +117,13 @@ class VisionSelfAttention(nn.Module):
         q = self.q_norm(q.view(batch, length, self.heads, self.head_dim)).transpose(1, 2)
         k = self.k_norm(k.view(batch, length, self.heads, self.head_dim)).transpose(1, 2)
         v = v.view(batch, length, self.heads, self.head_dim).transpose(1, 2)
-        attention = F.scaled_dot_product_attention(q, k, v, is_causal=False)
+       
+        #REPLACED: attention = F.scaled_dot_product_attention(q, k, v, is_causal=False)
+        #FOR:
+        scale = self.head_dim ** -0.5
+        scores = torch.matmul(q, k.transpose(-2, -1)) * scale
+        attention = torch.matmul(torch.softmax(scores, dim=-1), v)
+
         return self.proj(attention.transpose(1, 2).reshape(batch, length, hidden_size))
 
 
@@ -159,7 +166,7 @@ class SpatialMerger2x2(nn.Module):
         self.downsample = nn.Linear(vision_dim * merge_size**2, output_dim, bias=True)
 
     def forward(
-        self, hidden_states: torch.Tensor, grid_size: tuple[int, int]
+        self, hidden_states: torch.Tensor, grid_size: Tuple[int, int]
     ) -> torch.Tensor:
         batch, token_count, hidden_size = hidden_states.shape
         height, width = grid_size
@@ -301,7 +308,7 @@ class VisionLanguageModel(nn.Module):
 
     def forward(
         self, images: torch.Tensor, text_input_ids: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
         multimodal_input_ids = self.prepare_input_ids(text_input_ids)
         embedded = self.embed_multimodal(images, multimodal_input_ids)
         return self.language_model.forward_embeddings(embedded)
@@ -326,7 +333,7 @@ class DirectPatchImageEncoder(nn.Module):
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         expected = (3, self.image_size, self.image_size)
-        if images.ndim != 4 or tuple(images.shape[1:]) != expected:
+        if images.ndim != 4 or Tuple(images.shape[1:]) != expected:
             raise ValueError(
                 f"images must have shape [batch, {expected[0]}, {expected[1]}, {expected[2]}]"
             )
@@ -354,7 +361,7 @@ class DirectPatchVisionLanguageModel(nn.Module):
 
     def forward(
         self, images: torch.Tensor, input_ids: torch.Tensor
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
         visual = self.image_encoder(images)
         text = self.language_model.embedding(input_ids)
         return self.language_model.forward_embeddings(torch.cat((visual, text), dim=1))
