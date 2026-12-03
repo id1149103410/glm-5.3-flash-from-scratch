@@ -1,6 +1,10 @@
 ## NVIDIA Jetson Xavier NX (8 GB RAM, 250 GB SSD)
 
-``` 
+##### # R32 (release), REVISION: 7.1, GCID: 29818004, BOARD: t186ref, EABI: aarch64, DATE: Sat Feb 19 17:07:00 UTC 2022
+
+### Build & Train GLM-5.3-Flash From Scratch
+
+```bash
 This repo was adapted to run on NVIDIA Jetson Xavier NX 8GB RAM. 
 
 Modifications:
@@ -77,7 +81,7 @@ The first 11 language-model layers were frozen but still executed. Training upda
 
 ### EXAMPLE OF EXECUTION:
 
-```
+```bash
 $ python experiments/full_25m_vision_digit_pilot.py \
     --device cuda \
     --steps 1000 \
@@ -86,6 +90,109 @@ $ python experiments/full_25m_vision_digit_pilot.py \
     --max-seconds 360 \
     --learning-rate 0.0003 \
     --output /tmp/glm53_cuda_pilot_1k_steps.json
+```
+
+
+### MODIFICATIONS IN THE CODE:
+
+##### Jetson Xavier NX running Ubuntu 18.04, Python 3.6.9 and PyTorch 1.10.0 with CUDA 10.2.
+
+In the .py files replace from:
+
+```
+from __future__ import annotations
+```
+
+to:
+```
+from typing import List, Dict, Tuple, Set
+```
+
+Then: 
+
+| Built-in syntax (Python 3.9+)	| typing equivalent (Python 3.6) |
+| --- | --- |
+| list[int] | List[int]| 
+| dict[str, int] | Dict[str, int] |
+| tuple[int, int] | Tuple[int, int] |
+| set[str] | Set[str] |
+| frozenset[int] | FrozenSet[int] |
+| type[int] | Type[int] |
+
+
+### JETSON XAVIER NX CONFIGURATION AND UPDATE TO RUN THIS REPO:
+
+1. Fix the CUDA environment
+
+```bash
+# Check:
+ls -l /usr/local/cuda*
+
+# if `/usr/local/cuda-10.2/bin/nvcc` exists, execute:
+export PATH=/usr/local/cuda-10.2/bin:$PATH
+export LD_LIBRARY_PATH=/usr/local/cuda-10.2/lib64:$LD_LIBRARY_PATH
+
+# Test:
+nvcc --version
+
+# Expected(from Test):
+Cuda compilation tools, release 10.2, V10.2.460
+
+# If /usr/local/cuda exists but points elsewhere, inspect it:
+readlink -f /usr/local/cuda
+
+# To make this permanent:
+echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc
+echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc
+source ~/.bashrc
+
+sudo apt update
+sudo apt install -y \
+    git \
+    build-essential \
+    python3-dev \
+    python3-venv \
+    python3-pip \
+    libopenblas-dev
+
+python -m pip install --upgrade "pip<22"
+
+python -m pip install \
+    dataclasses==0.8 \
+    pytest==6.2.5
+```
+
+2. Install PyTorch 1.10.0
+
+```bash
+# First install dependencies:
+sudo apt install -y python3-pip libopenblas-dev libopenmpi-dev
+
+
+# Install NumPy:
+python3.6 -m pip install numpy==1.19.5
+
+
+# Download the PyTorch wheel:
+wget https://nvidia.box.com/shared/static/3h8p5b9b7x7h6f6z3q3m5f4p7g6h8i9j.whl -O torch-1.10.0-cp36-cp36m-linux_aarch64.whl
+
+python3.6 -m pip install --no-cache-dir ./torch-1.10.0-cp36-cp36m-linux_aarch64.whl
+
+# Important: That download address is not verified; do not execute it. Use the NVIDIA PyTorch forum's actual JetPack 4.6.1 wheel link before installing. The compatibility is documented, but the exact wheel URL must be verified.
+
+
+```
+
+3. Replace requirements.txt
+
+For the initial training implementation, use:
+
+```bash
+torch==1.10.0
+numpy==1.19.5
+dataclasses==0.8
+matplotlib==3.3.4
+pytest==6.2.5
 ```
 
 ----
