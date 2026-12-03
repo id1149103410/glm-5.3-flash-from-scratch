@@ -1,4 +1,98 @@
-# Build & Train GLM-5.3-Flash From Scratch
+## NVIDIA Jetson Xavier NX (8 GB RAM, 250 GB SSD)
+
+``` 
+This repo was adapted to run on NVIDIA Jetson Xavier NX 8GB RAM. 
+
+Modifications:
+
+1) Component	    Version
+JetPack	            4.6.1 / R32.7.1
+Board	            NVIDIA Jetson Xavier NX 8GB
+CPU	                6 cores
+GPU	                Volta, 384 CUDA cores
+Ubuntu	            18.04
+Python	            3.6.9
+Python environment	Isolated .venv
+CUDA	            10.2
+cuDNN	            8.2.1
+Architecture	    ARM64 / aarch64
+GPU	                Xavier
+GPU memory          7.59 GB
+NVCC build          V10.2.300
+
+
+2) Original vs. downgrade dependencies version:
+Dependency      Original        Jetson target
+PyTorch	        2.5.1	        1.10.0
+NumPy	        1.26+	        1.19.5
+Matplotlib	    3.8+        	3.3.4
+pytest	        8.0+	        6.2.5
+dataclasses	    Not specified	0.8
+
+.venv/
+└── lib/
+    └── python3.6/
+        └── site-packages/
+            └── numpy/
+                └── 1.19.5
+
+3) Python environment 3.6.9	Isolated using .venv
+
+$ python3.6 -m venv .venv
+$ source .venv/bin/activate
+
+```
+# Experiment Results:
+
+GLM-5.3 CUDA pilot — 1,000 steps
+Full experiment report.
+
+The experiment succeeded. 
+
+NVIDIA Jetson Xavier NX trained the miniature multimodal model through the complete 12-layer language-model stack and achieved 99.5% accuracy on the held-out RGB digit dataset.
+
+* Held-out accuracy: 99.5% | 1,194 / 1,200 correct
+
+* Training time: 7m 49s, 468.77 seconds
+
+* Initial accuracy: 0%
+
+* Final cross-entropy: 0.0130
+
+##### Completed all 1,000 requested steps. The checkpoint was saved.
+
+Model and training configuration
+Component	Result
+Language model	25.73M parameters
+Total multimodal model	25.88M parameters
+Trainable parameters	2.34M
+Language-model layers executed	12
+Visual tokens	16
+Batch size	4
+Learning rate	0.0003
+Training examples processed	4,000
+Held-out examples	1,200
+
+The first 11 language-model layers were frozen but still executed. Training updated the vision encoder, final language-model layer, final normalization and tied output embedding.
+
+### EXAMPLE OF EXECUTION:
+
+```
+$ python experiments/full_25m_vision_digit_pilot.py \
+    --device cuda \
+    --steps 1000 \
+    --batch-size 4 \
+    --eval-examples 1200 \
+    --max-seconds 360 \
+    --learning-rate 0.0003 \
+    --output /tmp/glm53_cuda_pilot_1k_steps.json
+```
+
+----
+----
+----
+
+## Build & Train GLM-5.3-Flash From Scratch
 
 A readable 25.7M-parameter language model inspired by GLM-5.3-Flash, trained from random initialization and then improved with executable-reward reinforcement learning. The same code supports NVIDIA CUDA, Apple Silicon MPS, and CPU execution.
 
